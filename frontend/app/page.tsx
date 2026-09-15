@@ -1,100 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AnnotationCanvas from "@/components/AnnotationCanvas";
+import { Indicator } from "@/types/annotation";
 
 export default function Home() {
   const [image, setImage] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [indicator, setIndicator] = useState<Indicator>("hardness");
+  const [sensitivity, setSensitivity] = useState(50);
   const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState("");
+  const imageRef = useRef<string | null>(null);
 
-  function loadImage(file: File) {
-    setImage(URL.createObjectURL(file));
-  }
-
-  function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  useEffect(() => () => { if (imageRef.current) URL.revokeObjectURL(imageRef.current); }, []);
+  const loadImage = useCallback((file?: File) => {
     if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Choose a supported image file."); return; }
+    if (imageRef.current) URL.revokeObjectURL(imageRef.current);
+    const url = URL.createObjectURL(file);
+    imageRef.current = url; setImage(url); setName(file.name); setError("");
+  }, []);
 
-    loadImage(file);
-  }
+  useEffect(() => {
+    function paste(event: ClipboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      const file = [...(event.clipboardData?.items || [])].find(item => item.type.startsWith("image/"))?.getAsFile();
+      if (file) { event.preventDefault(); loadImage(file); }
+    }
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  }, [loadImage]);
 
-  function handleDrop(event: React.DragEvent<HTMLDivElement>) {
-    event.preventDefault();
-    setDragging(false);
-
-    const file = event.dataTransfer.files?.[0];
-    if (!file) return;
-
-    loadImage(file);
-  }
-
-  return (
-    <main className="min-h-screen bg-[#0B1120] text-white">
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col p-10">
-        {/* Header */}
-        <header className="mb-10">
-          <h1 className="text-5xl font-bold tracking-tight">
-            Colorimetry
-            <span className="text-blue-500"> Analyzer</span>
-          </h1>
-
-          <p className="mt-3 max-w-xl text-gray-400">
-            Upload an assay image to detect test regions, analyse colour values,
-            and predict concentration using machine learning.
-          </p>
-        </header>
-
-        <div className="grid flex-1 gap-8 lg:grid-cols-3">
-          {/* Sidebar */}
-          <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-xl">
-            <h2 className="mb-6 text-xl font-semibold">Image Upload</h2>
-
-            <div
-              onClick={() => document.getElementById("image-upload")?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={handleDrop}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-10 text-center transition-all duration-200 ${
-                dragging
-                  ? "border-blue-400 bg-blue-500/10"
-                  : "border-blue-500/40 hover:border-blue-400 hover:bg-slate-800"
-              }`}
-            >
-              <span className="mb-4 text-6xl">📷</span>
-
-              <h3 className="text-lg font-semibold">Drag & Drop</h3>
-
-              <p className="mt-2 text-sm text-gray-400">or click to browse</p>
-
-              <p className="mt-4 text-xs text-gray-500">JPG • PNG • TIFF</p>
-
-              <input
-                id="image-upload"
-                type="file"
-                accept="image/*"
-                onChange={handleUpload}
-                className="hidden"
-              />
-            </div>
-
-            <div className="mt-8 rounded-xl bg-slate-800 p-4">
-              <p className="text-sm text-gray-400">Status</p>
-
-              <p className="mt-1 font-medium text-green-400">
-                {image ? "Image Loaded" : "Waiting for Image"}
-              </p>
-            </div>
-          </div>
-
-          {/* Image Viewer */}
-          <div className="lg:col-span-2">
-            <AnnotationCanvas image={image} />
-          </div>
+  return <main className="app-shell">
+    <div className="topbar"><div className="brand-name">Chroma Key</div><span className="topbar-tag">Test strip image analyser</span></div>
+    <div className="app-content">
+      <header className="hero"><div><h1>Test strip analysis</h1><p>Upload an image, check the colour regions, then analyse them.</p></div></header>
+      <div className="work-grid"><aside className="control-panel">
+        <div className="panel-heading"><div><h2>Image</h2></div></div>
+        <label className="field-label" htmlFor="indicator">Indicator type</label>
+        <select id="indicator" value={indicator} onChange={event => setIndicator(event.target.value as Indicator)}>
+          <option value="hardness">Water hardness</option><option value="chlorine">Chlorine</option>
+        </select>
+        <label className="field-label" htmlFor="sensitivity">Detection sensitivity: {sensitivity}%</label>
+        <input id="sensitivity" type="range" min="0" max="100" value={sensitivity} onChange={event => setSensitivity(Number(event.target.value))} />
+        <p className="field-help">Lower detects stronger colour only. Higher includes paler patches, but may pick up tape or background colours. Changing it rescans the image.</p>
+        <label className="field-label upload-label" htmlFor="image-upload">Choose an image</label>
+        <div className={`dropzone ${dragging ? "dragging" : ""}`} role="button" tabIndex={0}
+          onClick={() => document.getElementById("image-upload")?.click()}
+          onKeyDown={event => { if (event.key === "Enter" || event.key === " ") document.getElementById("image-upload")?.click(); }}
+          onDragOver={event => { event.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={event => { event.preventDefault(); setDragging(false); loadImage(event.dataTransfer.files[0]); }}>
+          <span className="upload-icon">↑</span><strong>Drop, paste, or choose an image</strong><span>Ctrl+V works anywhere on this page</span><small>PNG · JPG · WEBP · browser-supported images</small>
         </div>
-      </div>
-    </main>
-  );
+        <input id="image-upload" className="visually-hidden" type="file" accept="image/*" onChange={event => { loadImage(event.target.files?.[0]); event.target.value = ""; }} />
+        {error && <p className="error-text">{error}</p>}
+        <div className="file-status"><span className={`status-dot ${image ? "loaded" : ""}`} /><div><strong>{image ? "Image ready" : "Waiting for image"}</strong><span>{image ? name : "Your image stays in this browser session"}</span></div></div>
+        <div className="guide"><strong>Sampling</strong><p>The analyser samples the centre of each box. For hardness it rejects yellow tape and paper; if there is too little pad colour, it leaves the reading blank. Keep the box on the coloured pad when possible.</p></div>
+      </aside><AnnotationCanvas key={image || "empty"} image={image} indicator={indicator} sensitivity={sensitivity} /></div>
+    </div>
+  </main>;
 }

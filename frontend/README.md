@@ -1,4 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Chroma Key is a browser-based test-strip image workspace. Upload, drop, or paste an image, review automatically detected colour patches, move or resize bounding boxes, draw missed regions, and analyse them with demonstration chlorine or water-hardness reference scales.
+
+Run locally with `npm install` and `npm run dev` from this folder. The image and pixel analysis remain in the browser. The colour detector uses a simple saturation/connected-region heuristic, so pale strips, glare, tape, or busy backgrounds may need manual box correction. The values are illustrative nearest-reference matches, not calibrated measurements. `lib/analysis.ts` exposes a `ConcentrationEstimator` interface for a future calibrated ML model or API.
+
+## Cloudflare Pages
+
+This frontend is configured as a static Next.js export. `npm run build` produces `frontend/out`, which Cloudflare Pages serves without a Node server. In Pages, connect the `colorimetry-analyzer` Git repository and set **Root directory** to `frontend`, **Build command** to `npm run build`, and **Build output directory** to `out`. The `.node-version` file selects Node 22 in the build environment. Cloudflare installs npm dependencies from `package.json`/`package-lock.json` before building.
+
+After the Pages deployment works at its `*.pages.dev` URL, add `chromakey.nat20.au` under the Pages project's **Custom domains**. If `nat20.au` DNS is managed in the same Cloudflare account, Pages should add the needed DNS record. Otherwise, add a CNAME for `chromakey` pointing to that project's `*.pages.dev` hostname at the DNS provider. Keep the existing `nat20.au` site on its current Pages project.
 
 ## Getting Started
 
