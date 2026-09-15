@@ -6,9 +6,9 @@ import Konva from "konva";
 import { BoundingBox, Indicator } from "@/types/annotation";
 import { detectColourBoxes, Reading, sampleBox } from "@/lib/analysis";
 
-type Props = { image: string | null; indicator: Indicator; sensitivity: number };
+type Props = { image: string | null; indicator: Indicator; sensitivity: number; accent: string };
 
-export default function AnnotationCanvas({ image, indicator, sensitivity }: Props) {
+export default function AnnotationCanvas({ image, indicator, sensitivity, accent }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
@@ -169,8 +169,8 @@ export default function AnnotationCanvas({ image, indicator, sensitivity }: Prop
             onDragEnd={event => { if (event.target === event.currentTarget) setPosition({ x: event.target.x(), y: event.target.y() }); }}>
             <KonvaImage image={img} />
             {boxes.map(box => <Rect key={box.id} ref={node => { rectRefs.current[box.id] = node; }}
-              x={box.x} y={box.y} width={box.width} height={box.height} stroke={selected === box.id ? "#b45309" : "#374151"}
-              strokeWidth={2 / scale} fill={selected === box.id ? "#b4530922" : "#37415111"} draggable
+              x={box.x} y={box.y} width={box.width} height={box.height} stroke={selected === box.id ? accent : "#53504a"}
+              strokeWidth={2 / scale} fill={selected === box.id ? `${accent}22` : "#53504a11"} draggable
               onClick={() => setSelected(box.id)} onTap={() => setSelected(box.id)}
               onDragEnd={event => updateBox(box.id, { x: Math.max(0, Math.min(img.naturalWidth - box.width, event.target.x())), y: Math.max(0, Math.min(img.naturalHeight - box.height, event.target.y())) })}
               onTransformEnd={event => {
@@ -179,13 +179,13 @@ export default function AnnotationCanvas({ image, indicator, sensitivity }: Prop
                 node.scale({ x: 1, y: 1 });
                 updateBox(box.id, { x: Math.max(0, node.x()), y: Math.max(0, node.y()), width: Math.min(width, img.naturalWidth - node.x()), height: Math.min(height, img.naturalHeight - node.y()) });
               }} />)}
-            {draft && <Rect x={draft.x} y={draft.y} width={draft.width} height={draft.height} stroke="#b45309" strokeWidth={2 / scale} dash={[6 / scale, 4 / scale]} listening={false} />}
-            <Transformer ref={transformerRef} rotateEnabled={false} flipEnabled={false} keepRatio={false} enabledAnchors={["top-left", "top-center", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-center", "bottom-right"]} borderStroke="#b45309" anchorFill="#b45309" anchorStroke="#fff" anchorSize={9} anchorStyleFunc={anchor => { anchor.cornerRadius(9); anchor.strokeWidth(1); }} boundBoxFunc={(oldBox, next) => next.width < 5 || next.height < 5 ? oldBox : next} />
+            {draft && <Rect x={draft.x} y={draft.y} width={draft.width} height={draft.height} stroke={accent} strokeWidth={2 / scale} dash={[6 / scale, 4 / scale]} listening={false} />}
+            <Transformer ref={transformerRef} rotateEnabled={false} flipEnabled={false} keepRatio={false} enabledAnchors={["top-left", "top-center", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-center", "bottom-right"]} borderStroke={accent} anchorFill={accent} anchorStroke="#fff" anchorSize={9} anchorStyleFunc={anchor => { anchor.cornerRadius(9); anchor.strokeWidth(1); }} boundBoxFunc={(oldBox, next) => next.width < 5 || next.height < 5 ? oldBox : next} />
           </Group></Layer>
           <Layer listening={false}>{boxes.map((box, index) => {
             const labelX = position.x + box.x * scale;
             const labelY = position.y + box.y * scale - 22;
-            return <Group key={box.id} x={Math.max(0, Math.min(size.width - 30, labelX))} y={Math.max(0, labelY)}><Rect width={27} height={18} cornerRadius={3} fill={selected === box.id ? "#b45309" : "#374151"} /><Text text={String(index + 1)} width={27} height={18} align="center" verticalAlign="middle" fill="white" fontSize={11} fontStyle="bold" /></Group>;
+            return <Group key={box.id} x={Math.max(0, Math.min(size.width - 30, labelX))} y={Math.max(0, labelY)}><Rect width={27} height={18} cornerRadius={3} fill={selected === box.id ? accent : "#53504a"} /><Text text={String(index + 1)} width={27} height={18} align="center" verticalAlign="middle" fill="white" fontSize={11} fontStyle="bold" /></Group>;
           })}</Layer>
         </Stage>}
       </div>
