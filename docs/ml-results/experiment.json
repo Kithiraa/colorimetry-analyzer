@@ -1,0 +1,53 @@
+{
+  "analysis_date": "2026-11-19",
+  "seed": 1001,
+  "noise_repeats": 3,
+  "brightness_percent": [
+    -50,
+    -30,
+    -15,
+    0,
+    15,
+    30,
+    50
+  ],
+  "added_noise_sd": [
+    0,
+    2,
+    5,
+    10,
+    20,
+    40
+  ],
+  "red_blue_shifts": [
+    -20,
+    -10,
+    0,
+    10,
+    20
+  ],
+  "feature_version": "central-half-median-chroma-iqr-v1",
+  "scope": "Sensitivity of fixed models to added perturbations of their synthetic held-out data",
+  "transforms": "Brightness multiplies encoded RGB; noise is independent Gaussian per pixel/channel; colour shift adds [s,0,-s]; all clip to 0..255",
+  "model_runs": {
+    "hardness": {
+      "id": "554e490968fc49dca55ee7bc47b5510a",
+      "model_sha256": "c72413e99a354ab7b2100ec92df4a15b7dc4b0fec5e5e3d34dc68a7804489c5c",
+      "training_versions": {
+        "python": "3.11.5",
+        "numpy": "2.4.6",
+        "sklearn": "1.9.1"
+      }
+    },
+    "chlorine": {
+      "id": "52ea8c733b7b419ea8f8cb1acda13e80",
+      "model_sha256": "1a086ed66695102d233ae79c1fd745a66705e1c6d5699e661797ea934849ff21",
+      "training_versions": {
+        "python": "3.11.5",
+        "numpy": "2.4.6",
+        "sklearn": "1.9.1"
+      }
+    }
+  },
+  "matplotlib_version": "3.11.2"
+}

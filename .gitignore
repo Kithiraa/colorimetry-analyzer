@@ -141,3 +141,17 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local Python environment and generated training data
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+/data/
+**/colorimetry_run/
+**/colorimetry_run.zip
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.joblib

@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-19",
+  "model_run_ids": {
+    "hardness": "554e490968fc49dca55ee7bc47b5510a",
+    "chlorine": "52ea8c733b7b419ea8f8cb1acda13e80"
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "training_groups": [
+    10,
+    20,
+    40,
+    60
+  ],
+  "validation_groups": 20,
+  "scope": "Diagnostic refits using original training groups and original validation groups. Final test data excluded. Saved models unchanged.",
+  "bands": "Minimum and maximum MAE across three runs varying group order and forest seed. Not confidence intervals."
+}
