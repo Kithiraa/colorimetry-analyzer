@@ -1,6 +1,6 @@
 # Synthetic ML findings and error graphs
 
-[Open the eight-page results PDF](Colorimetry_ML_Error_Graphs.pdf), including the model-selection diagram, white-vignette experiment and image-perturbation examples at the end. [The plain-language guide](../../ML_EXPLAINED.md) contains worked examples and a glossary.
+[Open the eight-page results PDF](Colorimetry_ML_Error_Graphs.pdf), with the perturbation experiments grouped before the learning curves, followed by the model-selection diagram and image examples. [The plain-language guide](../../ML_EXPLAINED.md) contains worked examples and a glossary.
 
 ## Prediction results
 
