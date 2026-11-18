@@ -1,6 +1,6 @@
 # Synthetic ML findings and error graphs
 
-[Open the six-page meeting PDF](Colorimetry_ML_Error_Graphs.pdf). [The plain-language guide](../../ML_EXPLAINED.md) contains worked examples and a glossary.
+[Open the seven-page results PDF](Colorimetry_ML_Error_Graphs.pdf), including the model-selection and image-perturbation diagrams on the final two pages. [The plain-language guide](../../ML_EXPLAINED.md) contains worked examples and a glossary.
 
 ## Prediction results
 
