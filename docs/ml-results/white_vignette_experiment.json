@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-19",
+  "strength_percent": [
+    0,
+    10,
+    25,
+    50,
+    75,
+    100
+  ],
+  "definition": "Coordinates u and v each span -1 to 1. alpha = strength/100 * (u^2+v^2)/2. RGB_out = (1-alpha)*RGB_in + alpha*255. Values clip to 0..255 and convert to uint8.",
+  "interpretation": "Radial fade towards white, strongest at corners. At 100 percent corners are white; centre is minimally affected. Not global brightness gain.",
+  "sampling": "Existing central-half feature extractor retained.",
+  "repeats": 1,
+  "deterministic": true,
+  "scope": "Existing saved models and original 60 synthetic held-out images per indicator; no fitting.",
+  "model_runs": {
+    "hardness": {
+      "id": "554e490968fc49dca55ee7bc47b5510a",
+      "model_sha256": "c72413e99a354ab7b2100ec92df4a15b7dc4b0fec5e5e3d34dc68a7804489c5c"
+    },
+    "chlorine": {
+      "id": "52ea8c733b7b419ea8f8cb1acda13e80",
+      "model_sha256": "1a086ed66695102d233ae79c1fd745a66705e1c6d5699e661797ea934849ff21"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Synthetic ML findings and error graphs
 
-[Open the seven-page results PDF](Colorimetry_ML_Error_Graphs.pdf), including the model-selection and image-perturbation diagrams on the final two pages. [The plain-language guide](../../ML_EXPLAINED.md) contains worked examples and a glossary.
+[Open the eight-page results PDF](Colorimetry_ML_Error_Graphs.pdf), including the model-selection diagram, white-vignette experiment and image-perturbation examples at the end. [The plain-language guide](../../ML_EXPLAINED.md) contains worked examples and a glossary.
 
 ## Prediction results
 
@@ -25,6 +25,21 @@ Brightness and colour balance affected performance substantially in this experim
 The brightness test multiplies encoded RGB values by gains from 0.5 to 1.5. The noise test adds Gaussian fluctuations at SD 0, 2, 5, 10, 20 and 40 RGB units, with three noise draws at each level. The colour-shift test adds `[s, 0, -s]` at offsets from -20 to +20. Every transform clips pixels to 0-255. These probes have not been calibrated to real camera behaviour.
 
 The shaded noise bands show the range over three draws. They are not confidence intervals. The experiments reuse the same synthetic holdout for diagnostic probes, so future tuning based on them requires another final evaluation. Errors on real strips remain to be measured.
+
+## White vignette experiment
+
+`white_vignette_sensitivity.png` tests a deterministic radial fade towards white on the existing saved forests and the original 60 held-out images per indicator. Six corner-blend strengths are evaluated at 0, 10, 25, 50, 75 and 100 percent. The centre is minimally affected, with the white blend increasing quadratically towards the edges. At 100 percent the corners are white. The original central-half sampler and concentration labels are retained.
+
+| White vignette strength | Hardness MAE | Chlorine MAE |
+|---|---:|---:|
+| 0% | 10.50 ppm | 4.58 ppm |
+| 25% | 8.63 ppm | 6.11 ppm |
+| 50% | 11.44 ppm | 8.94 ppm |
+| 100% | 20.54 ppm | 16.34 ppm |
+
+Hardness error falls at mild strengths before increasing at stronger whitening. Chlorine error rises across the tested strengths. The perturbation is defined in encoded RGB and has not been calibrated to a physical imaging system. The sampler uses central pixels, so the heavily altered edge pixels do not contribute directly to the colour estimate.
+
+The transform uses normalised coordinates `u,v` in `[-1,1]`, `alpha = strength/100 * (u*u + v*v)/2`, and `RGB_out = (1-alpha)*RGB_in + alpha*255`. This is deterministic, so each condition is evaluated once. The zero-strength control reproduces the saved baseline. Raw per-image results, aggregate metrics and model checksums are in the `white_vignette_*` CSV and JSON files. No models are refitted.
 
 ## Learning curves and overfitting
 
@@ -53,6 +68,7 @@ python -m venv .venv
 .venv/Scripts/python backend/prepare_demo.py
 .venv/Scripts/python backend/analyse_robustness.py data/santevation.sqlite
 .venv/Scripts/python backend/analyse_learning.py data/santevation.sqlite
+.venv/Scripts/python backend/analyse_white_vignette.py data/santevation.sqlite
 ```
 
 `robustness_metrics.csv` contains each sensitivity condition and noise draw. `held_out_predictions.csv` contains assigned ppm and predicted ppm for every baseline test sample. `learning_curve_metrics.csv` contains the training and validation scores for each size and repeat. JSON files record experiment settings and source run IDs. Regenerating the demo creates new run IDs, while the fixed-seed numerical results should agree within floating-point tolerance with the recorded environment.

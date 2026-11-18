@@ -69,6 +69,15 @@ def perturb(pixels, experiment, level, rng):
         values = values + rng.normal(0, level, values.shape)
     elif experiment == "colour_shift":
         values = values + np.array([level, 0, -level])
+    elif experiment == "white_vignette":
+        if not 0 <= level <= 100:
+            raise ValueError("White vignette strength must be between 0 and 100")
+        height, width = values.shape[:2]
+        horizontal = np.linspace(-1, 1, width)
+        vertical = np.linspace(-1, 1, height)
+        radius_squared = (vertical[:, None] ** 2 + horizontal[None, :] ** 2) / 2
+        alpha = (level / 100) * radius_squared[:, :, None]
+        values = values * (1 - alpha) + 255 * alpha
     elif experiment != "baseline":
         raise ValueError("Unknown experiment")
     return np.clip(values, 0, 255).astype(np.uint8)
@@ -117,10 +126,12 @@ def plot_predictions(baselines, output):
 def plot_sensitivity(records, baselines, experiment, output):
     titles = {"brightness": "Sensitivity to added brightness changes",
               "noise": "Sensitivity to added random pixel noise",
-              "colour_shift": "Sensitivity to added red-blue colour shifts"}
+              "colour_shift": "Sensitivity to added red-blue colour shifts",
+              "white_vignette": "Sensitivity to an added white vignette"}
     labels = {"brightness": "Brightness change (%) | 0 = original test image",
               "noise": "Added noise standard deviation (RGB units, scale 0-255)",
-              "colour_shift": "Red offset (RGB units) | blue receives the opposite offset"}
+              "colour_shift": "Red offset (RGB units) | blue receives the opposite offset",
+              "white_vignette": "White vignette strength (%) | 100 = white corners"}
     note = "Fixed saved models; original 60 held-out images per indicator; no retraining."
     if experiment == "noise":
         note += " Shading shows min-max across 3 noise draws, not a confidence interval."
